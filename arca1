@@ -1,0 +1,238 @@
+import React, { useState } from "react";
+import { colors } from "../theme";
+
+// Permissões possíveis
+const PERMISSOES = [
+  { key: "membros", label: "Membros" },
+  { key: "eventos", label: "Eventos" },
+  { key: "ministerios", label: "Ministérios" },
+  { key: "financas", label: "Finanças" },
+];
+
+// Filiais de exemplo
+const FILIAIS = [
+  "Sede",
+  "Filial Norte",
+  "Filial Sul",
+  "Filial Leste",
+  "Filial Oeste",
+];
+
+// Usuários iniciais
+const USUARIOS_INICIAIS = [
+  {
+    id: 1,
+    nome: "João Sede",
+    email: "joao@sede.com",
+    filial: "Sede",
+    permissoes: ["membros", "eventos", "ministerios", "financas"],
+    acessoTodasFinancas: true,
+  },
+  {
+    id: 2,
+    nome: "Maria Norte",
+    email: "maria@norte.com",
+    filial: "Filial Norte",
+    permissoes: ["membros", "eventos", "financas"],
+    acessoTodasFinancas: false,
+  },
+];
+
+export default function UserConfig() {
+  const [usuarios, setUsuarios] = useState(USUARIOS_INICIAIS);
+  const [mostrarForm, setMostrarForm] = useState(false);
+  const [novoUsuario, setNovoUsuario] = useState({
+    nome: "",
+    email: "",
+    filial: "",
+    permissoes: [] as string[],
+    acessoTodasFinancas: false,
+  });
+
+  function handlePermissaoChange(key: string, checked: boolean) {
+    setNovoUsuario((u) => ({
+      ...u,
+      permissoes: checked
+        ? [...u.permissoes, key]
+        : u.permissoes.filter((p) => p !== key),
+    }));
+  }
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    setUsuarios((us) => [
+      ...us,
+      {
+        ...novoUsuario,
+        id: Date.now(),
+      },
+    ]);
+    setNovoUsuario({
+      nome: "",
+      email: "",
+      filial: "",
+      permissoes: [],
+      acessoTodasFinancas: false,
+    });
+    setMostrarForm(false);
+  }
+
+  return (
+    <section style={{ padding: "2rem" }}>
+      <h2 style={{ color: colors.azulProfundo }}>Configuração de Usuários</h2>
+      <button
+        style={{
+          background: colors.azulProfundo,
+          color: "#fff",
+          padding: "0.5rem 1rem",
+          borderRadius: "6px",
+          border: "none",
+          margin: "1rem 0",
+        }}
+        onClick={() => setMostrarForm(true)}
+      >
+        Adicionar Usuário
+      </button>
+      {mostrarForm && (
+        <form
+          onSubmit={handleSubmit}
+          style={{
+            background: colors.cinzaClaro,
+            padding: "1rem",
+            borderRadius: "8px",
+            marginBottom: "2rem",
+          }}
+        >
+          <div style={{ marginBottom: "0.5rem" }}>
+            <label>
+              Nome:{" "}
+              <input
+                required
+                value={novoUsuario.nome}
+                onChange={(e) =>
+                  setNovoUsuario({ ...novoUsuario, nome: e.target.value })
+                }
+              />
+            </label>
+          </div>
+          <div style={{ marginBottom: "0.5rem" }}>
+            <label>
+              Email:{" "}
+              <input
+                required
+                type="email"
+                value={novoUsuario.email}
+                onChange={(e) =>
+                  setNovoUsuario({ ...novoUsuario, email: e.target.value })
+                }
+              />
+            </label>
+          </div>
+          <div style={{ marginBottom: "0.5rem" }}>
+            <label>
+              Filial:&nbsp;
+              <select
+                required
+                value={novoUsuario.filial}
+                onChange={(e) =>
+                  setNovoUsuario({ ...novoUsuario, filial: e.target.value })
+                }
+              >
+                <option value="">Selecione...</option>
+                {FILIAIS.map((f) => (
+                  <option key={f} value={f}>
+                    {f}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+          <div style={{ marginBottom: "0.5rem" }}>
+            Permissões:
+            <div>
+              {PERMISSOES.map((p) => (
+                <label key={p.key} style={{ marginRight: "1rem" }}>
+                  <input
+                    type="checkbox"
+                    checked={novoUsuario.permissoes.includes(p.key)}
+                    onChange={(e) =>
+                      handlePermissaoChange(p.key, e.target.checked)
+                    }
+                  />
+                  {p.label}
+                </label>
+              ))}
+            </div>
+          </div>
+          {novoUsuario.filial === "Sede" && (
+            <div style={{ marginBottom: "0.5rem" }}>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={novoUsuario.acessoTodasFinancas}
+                  onChange={(e) =>
+                    setNovoUsuario({
+                      ...novoUsuario,
+                      acessoTodasFinancas: e.target.checked,
+                    })
+                  }
+                />
+                &nbsp;Acesso às finanças de todas as filiais
+              </label>
+            </div>
+          )}
+          <button
+            type="submit"
+            style={{
+              background: colors.verdeEsperanca,
+              color: "#fff",
+              padding: "0.5rem 1rem",
+              borderRadius: "6px",
+              border: "none",
+              marginTop: "1rem",
+            }}
+          >
+            Salvar
+          </button>
+          <button
+            type="button"
+            style={{
+              marginLeft: "1rem",
+              background: colors.douradoSuave,
+              color: colors.azulProfundo,
+              padding: "0.5rem 1rem",
+              borderRadius: "6px",
+              border: "none",
+            }}
+            onClick={() => setMostrarForm(false)}
+          >
+            Cancelar
+          </button>
+        </form>
+      )}
+      <h3 style={{ color: colors.azulProfundo }}>Usuários cadastrados</h3>
+      <table style={{ width: "100%", background: colors.brancoNeve, borderRadius: "8px", border: 1px solid ${colors.cinzaClaro}, marginTop: "1rem" }}>
+        <thead>
+          <tr>
+            <th>Nome</th>
+            <th>Email</th>
+            <th>Filial</th>
+            <th>Permissões</th>
+            <th>Acesso às finanças de todas as filiais</th>
+          </tr>
+        </thead>
+        <tbody>
+          {usuarios.map((u) => (
+            <tr key={u.id}>
+              <td>{u.nome}</td>
+              <td>{u.email}</td>
+              <td>{u.filial}</td>
+              <td>{u.permissoes.map((p) => PERMISSOES.find(pm => pm.key === p)?.label).join(", ")}</td>
+              <td>{u.acessoTodasFinancas ? "Sim" : "Não"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}subir online  
